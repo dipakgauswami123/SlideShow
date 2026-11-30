@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Visitor Slideshow Display</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Specific styles for the display page */
+        body {
+            background: #000;
+            color: #fff;
+            overflow: hidden;
+            margin: 0;
+            height: 100vh;
+        }
+
+        .slideshow-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+            z-index: 1;
+        }
+
+        .slide img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .slide-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 3rem 2rem 2rem;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+            text-align: center;
+            z-index: 2;
+        }
+
+        .slide-name {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .empty-state {
+            color: #555;
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="slideshow-container" id="slideshow">
+        <div class="empty-state" id="empty-state">Waiting for photos...</div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            var cfg = window.APP_CONFIG;
+            var sinceId = 0;
+            var allPhotos = [];
+            var currentIndex = 0;
+            var timer = null;
+            var container = document.getElementById('slideshow');
+            var emptyState = document.getElementById('empty-state');
+
+            function render() {
+                if (allPhotos.length === 0) {
+                    emptyState.style.display = 'block';
+                    return;
+                }
+                emptyState.style.display = 'none';
+
+                var current = allPhotos[currentIndex];
+
+                // Create or update slide
+                var slide = document.querySelector('.slide.active');
+                if (!slide) {
+                    slide = document.createElement('div');
+                    slide.className = 'slide active';
+                    container.appendChild(slide);
+                }
+
+                slide.innerHTML = `
+          <img src="${current.url}" alt="">
+          <div class="slide-info">
+            <p class="slide-name">${current.name}</p>
+          </div>
+        `;
+
+                // Setup next timer
+                clearTimeout(timer);
+                timer = setTimeout(function () {
+                    nextSlide();
+                }, cfg.defaultDurationSec * 1000);
+            }
+
+            function nextSlide() {
+                if (allPhotos.length === 0) return;
+
+                currentIndex = (currentIndex + 1) % allPhotos.length;
+
+                // Fade out current
+                var active = document.querySelector('.slide.active');
+                if (active) active.classList.remove('active');
+
+                // Render next
+                render();
+            }
+
+            function fetchUpdates() {
+                Api.listSlides(sinceId).then(function (res) {
+                    if (res.photos.length > 0 || allPhotos.length === 0) {
+                        // Update allPhotos
+                        allPhotos = allPhotos.concat(res.photos);
+
+                        // Update sinceId
+                        if (res.photos.length > 0) {
+                            sinceId = Math.max(...res.photos.map(p => p.id));
+                        }
+
+                        // If the display was empty and we just got photos, start the show
+                        if (allPhotos.length > 0 && !timer) {
+                            render();
+                        }
+                    }
+
+                    // Check for deleted photos
+                    if (res.visible_ids) {
+                        var beforeCount = allPhotos.length;
+                        allPhotos = allPhotos.filter(p => res.visible_ids.includes(p.id));
+
+                        if (allPhotos.length < beforeCount) {
+                            if (currentIndex >= allPhotos.length) {
+                                currentIndex = 0;
+                            }
+                            if (allPhotos.length > 0) {
+                                render();
+                            } else {
+                                clearTimeout(timer);
+                                timer = null;
+                                container.innerHTML = '<div class="empty-state">Waiting for photos...</div>';
+                                emptyState = container.querySelector('.empty-state');
+                            }
+                        }
+                    }
+                }).catch(function (err) {
+                    console.error('Polling error:', err);
+                });
+            }
+
+            // Poll for new photos
+            setInterval(fetchUpdates, cfg.pollMs);
+            fetchUpdates();
+
+        })();
+    </script>
+</body>
+
+</html>
