@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add photos to the visitor slideshow</title>
+  <meta name="description"
+    content="Upload photos with your name. They play on the visitor display as soon as the upload finishes.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="site-name" href="index.html">Visitor Slideshow</a>
+      <a class="header-link" href="display.html" target="_blank" rel="noopener">Open the display</a>
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    <h1>Add your photos to the display</h1>
+    <p class="lead">Enter your name and choose your photos. Each photo appears on the display as soon as it finishes
+      uploading.</p>
+
+    <section id="returning" class="returning" aria-labelledby="returning-title" hidden>
+      <h2 id="returning-title" class="returning-title">Welcome back, <span id="returning-name"></span></h2>
+      <p id="returning-text" class="returning-text"></p>
+      <ul id="returning-photos" class="contact-sheet" aria-label="Your photos on the display"></ul>
+      <p id="returning-message" class="field-error" role="alert" hidden></p>
+      <button type="button" id="not-me" class="btn btn-quiet">This is not me</button>
+    </section>
+
+    <form id="upload-form" class="panel" novalidate>
+      <div class="field">
+        <label for="name">Your name</label>
+        <p class="hint" id="name-hint">Shown under your photos on the display.</p>
+        <input type="text" id="name" name="name" autocomplete="name" aria-describedby="name-hint name-error">
+        <p class="field-error" id="name-error" hidden></p>
+      </div>
+
+      <div class="field">
+        <span class="label" id="photos-label">Photos</span>
+        <label class="dropzone" id="dropzone" for="file-input">
+          <span class="dropzone-main">Choose photos or drop them here</span>
+          <span class="dropzone-rules" id="rules"></span>
+        </label>
+        <input type="file" id="file-input" class="visually-hidden" accept="image/jpeg,image/png,image/webp" multiple
+          aria-labelledby="photos-label" aria-describedby="rules photos-error">
+        <p class="field-error" id="photos-error" hidden></p>
+        <ul id="file-list" class="file-list" aria-label="Selected photos"></ul>
+      </div>
+
+      <fieldset class="field consent">
+        <legend>Display consent</legend>
+        <label class="check" for="consent">
+          <input type="checkbox" id="consent" name="consent" aria-describedby="consent-error">
+          <span>I agree that my name and these photos will be shown publicly on the visitor display. I have the
+            permission of every person who is clearly visible in them.</span>
+        </label>
+        <p class="hint">You can remove your photos from this page at any time on this device.</p>
+        <p class="field-error" id="consent-error" hidden></p>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" id="submit" class="btn btn-primary">Upload photos</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+
+    <section id="result" class="result" aria-live="polite" hidden>
+      <h2 id="result-title" class="result-title"></h2>
+      <p id="result-text"></p>
+      <p><a href="display.html" target="_blank" rel="noopener">Open the display</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p id="mock-note" hidden>Test mode: photos are saved in this browser only, not on a server.</p>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/validate.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/upload.js"></script>
+</body>
+
+</html>
